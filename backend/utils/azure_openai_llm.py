@@ -7,7 +7,7 @@ explicit config fields rather than runtime heuristics.
 from typing import Any, Dict, NamedTuple, Optional
 
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_openai import AzureChatOpenAI
+from langchain_openai import AzureChatOpenAI, ChatOpenAI
 
 from utils.config import get_settings
 from utils.logger import logger
@@ -75,7 +75,29 @@ class AzureLLMFactory:
             deployment_name: Deployment name to use ("grok-3-mini", "gpt-4o",
                              "gpt-5.2-chat"). Defaults to "gpt-5.2-chat".
         """
-        az = get_settings().azure_openai
+        settings = get_settings()
+
+        # Optional NVIDIA provider: when NVIDIA_APIKEY is set, use it instead of Azure.
+        if settings.nvidia_apikey:
+            logger.info(f"Using NVIDIA AI model: {settings.nvidia_model}")
+            return ChatOpenAI(
+                base_url=settings.nvidia_base_url,
+                api_key=settings.nvidia_apikey,
+                model=settings.nvidia_model,
+                temperature=temperature,
+                streaming=streaming,
+                max_retries=max_retries,
+                timeout=request_timeout,
+                model_kwargs=dict(model_kwargs or {}),
+                verbose=verbose,
+            )
+
+        az = settings.azure_openai
+        if az is None:
+            raise ValueError(
+                "No AI provider configured. Set NVIDIA_APIKEY or Azure OpenAI settings in backend/.env"
+            )
+
         resolved = cls._resolve_model(deployment_name)
 
         if not resolved.deployment_name:

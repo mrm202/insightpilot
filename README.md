@@ -29,18 +29,23 @@ pip install -r requirements.txt
 copy .env.example .env        # Windows; on Linux/macOS: cp .env.example .env
 ```
 
-Edit `backend/.env` and set at least `SECRET_KEY` and the `AZURE_OPENAI__*` values.
+Edit `backend/.env` and set at least `SECRET_KEY` and one AI provider:
+
+- Option 1 - NVIDIA (OpenAI-compatible API): set `NVIDIA_APIKEY=nvapi-...`.
+  Optional: `NVIDIA_MODEL` (default `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`) and `NVIDIA_BASE_URL`
+  (default `https://integrate.api.nvidia.com/v1`). Azure settings are then not used.
+- Option 2 - Azure OpenAI: set the `AZURE_OPENAI__*` values.
 
 ## 3. Start the backend
 
-Option A - Azure AI works (normal):
+Option A - an AI provider works (NVIDIA or Azure):
 
 ```bash
 cd backend
 .venv/Scripts/python.exe main.py        # or: uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Option B - Azure AI is not reachable (skips only the startup ping):
+Option B - no AI provider is reachable (skips only the startup ping):
 
 ```bash
 cd backend

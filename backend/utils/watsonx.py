@@ -4,7 +4,7 @@ from utils.logger import logger
 from utils.json_utils import json_extractor
 
 try:
-    from openai import AzureOpenAI
+    from openai import AzureOpenAI, OpenAI
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -74,22 +74,44 @@ class BaseAIService:
 
 class AzureService(BaseAIService):
     def __init__(self):
-        # Resolve configuration FIRST before calling super().__init__
-        self.api_key = settings.azure_openai.api_key
-        self.endpoint = settings.azure_openai.endpoint
-        self.api_version = settings.azure_openai.api_version
-        self.model_name = settings.azure_openai.model_name
-        self.deployment_name = settings.azure_openai.deployment_name
-             
+        # Optional NVIDIA provider: when NVIDIA_APIKEY is set, use it instead of Azure.
+        self.use_nvidia = bool(settings.nvidia_apikey)
+
+        if self.use_nvidia:
+            self.provider_name = "NVIDIA"
+            self.api_key = settings.nvidia_apikey
+            self.base_url = settings.nvidia_base_url
+            self.endpoint = None
+            self.api_version = None
+            self.model_name = settings.nvidia_model
+            self.deployment_name = settings.nvidia_model
+        else:
+            self.provider_name = "Azure OpenAI"
+            az = settings.azure_openai
+            self.api_key = az.api_key if az else None
+            self.endpoint = az.endpoint if az else None
+            self.api_version = az.api_version if az else None
+            self.model_name = az.model_name if az else ""
+            self.deployment_name = az.deployment_name if az else ""
+
         # Initialize base class (which calls _get_config using the values we just set)
         super().__init__()
 
         if not AZURE_AVAILABLE:
-            logger.error("AzureOpenAI library not installed")
+            logger.error("OpenAI library not installed")
             self.client = None
             return
 
-        if self.api_key and self.endpoint:
+        if self.use_nvidia:
+            try:
+                self.client = OpenAI(
+                    api_key=self.api_key,
+                    base_url=self.base_url
+                )
+            except Exception as e:
+                logger.error(f"Failed to initialize NVIDIA client: {e}")
+                self.client = None
+        elif self.api_key and self.endpoint:
             try:
                 self.client = AzureOpenAI(
                     api_key=self.api_key,
@@ -118,6 +140,8 @@ class AzureService(BaseAIService):
         return task_configs
     
     def _supports_temperature(self) -> bool:
+        if self.use_nvidia:
+            return True
         # Azure GPT-5.2, o1, reasoning models do NOT support temperature tuning
         return not (
             "gpt-5.2" in self.model_name.lower()
@@ -127,6 +151,18 @@ class AzureService(BaseAIService):
     
     
     def _get_config(self, max_completion_tokens: int = 500, temp: float = 0.2, stop: Optional[list] = None) -> Dict[str, Any]:
+        if self.use_nvidia:
+            params = {
+                "max_tokens": max_completion_tokens,
+                "temperature": temp,
+            }
+            if stop:
+                params["stop"] = stop
+            return {
+                "model_id": self.model_name,
+                "params": params
+            }
+
         params = {
             "max_completion_tokens": max_completion_tokens,
         }
@@ -173,14 +209,14 @@ class AzureService(BaseAIService):
             return generated_text
 
         except Exception as e:
-            logger.error(f"Error calling Azure OpenAI: {e}")
+            logger.error(f"Error calling {self.provider_name}: {e}")
             return "AI service temporarily unavailable. Please try again later."
 
 ai_service = None 
 try:
     if AZURE_AVAILABLE:
         ai_service = AzureService()
-        logger.info("AI Service Provider: Azure OpenAI")
+        logger.info(f"AI Service Provider: {ai_service.provider_name} ({ai_service.model_name})")
     else:
         logger.warning("Azure OpenAI not available")
         ai_service = None

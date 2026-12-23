@@ -78,7 +78,14 @@ class Settings(BaseSettings):
     session_redis_url: str = "redis://localhost:6379"
     
     # Service configurations
-    azure_openai: AzureOpenAIConfig
+    # Azure OpenAI is optional when NVIDIA_APIKEY is set.
+    azure_openai: Optional[AzureOpenAIConfig] = None
+
+    # Optional NVIDIA AI provider (OpenAI-compatible API).
+    # When NVIDIA_APIKEY is set, it is used instead of Azure OpenAI.
+    nvidia_apikey: Optional[str] = None
+    nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
+    nvidia_model: str = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
 
     # --- EMAIL CONFIGURATION (ADDED) ---
     smtp_enabled: bool = True
