@@ -1,0 +1,339 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;500;600;700&display=swap');
+
+/* Root design tokens – match Tailwind config (HSL triplets) */
+:root
+{
+  --sidebar-width: 280px;
+
+  --background: 0 0% 100%;
+  --foreground: 222.2 47.4% 11.2%;
+
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 215 20.2% 65.1%;
+
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+
+  --secondary: 106 53% 51%;
+  /* example HSL for your green, adjust if you care */
+  --radius: 0.625rem;
+
+  font-family: Overpass, sans-serif;
+}
+
+/* Dark theme overrides – can keep oklch or convert to HSL,
+   but DON'T also redefine these in @theme */
+.dark
+{
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+
+  --popover: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+
+  --destructive: oklch(0.396 0.141 25.723);
+  --destructive-foreground: oklch(0.637 0.237 25.331);
+
+  --border: oklch(0.269 0 0);
+  --input: oklch(0.269 0 0);
+  --ring: oklch(0.439 0 0);
+
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.269 0 0);
+  --sidebar-ring: oklch(0.439 0 0);
+}
+
+/* Base layer */
+@layer base
+{
+  *
+  {
+    @apply border-border outline-ring/50;
+  }
+
+  body
+  {
+    @apply bg-background text-foreground;
+    font-family: 'Overpass', sans-serif;
+  }
+
+  body
+  {
+    :where(:not(:has([class*=' text-']), :not(:has([class^='text-']))))
+    {
+      h1
+      {
+        font-size: var(--text-2xl);
+        font-weight: var(--font-weight-medium);
+        line-height: 1.5;
+      }
+
+      h2
+      {
+        font-size: var(--text-xl);
+        font-weight: var(--font-weight-medium);
+        line-height: 1.5;
+      }
+
+      h3
+      {
+        font-size: var(--text-lg);
+        font-weight: var(--font-weight-medium);
+        line-height: 1.5;
+      }
+
+      h4
+      {
+        font-size: var(--text-base);
+        font-weight: var(--font-weight-medium);
+        line-height: 1.5;
+      }
+
+      p
+      {
+        font-size: var(--text-base);
+        font-weight: var(--font-weight-normal);
+        line-height: 1.5;
+      }
+
+      label
+      {
+        font-size: var(--text-base);
+        font-weight: var(--font-weight-medium);
+        line-height: 1.5;
+      }
+
+      button
+      {
+        font-size: var(--text-base);
+        font-weight: var(--font-weight-medium);
+        line-height: 1.5;
+      }
+
+      input
+      {
+        font-size: var(--text-base);
+        font-weight: var(--font-weight-normal);
+        line-height: 1.5;
+      }
+    }
+  }
+
+  /* Prevent hydration issues */
+  html,
+  body
+  {
+    height: 100%;
+  }
+
+  /* Ensure header sidebar main and footer touch each other with no extra gap */
+  header,
+  .site-header,
+  .site-sidebar,
+  main,
+  footer
+  {
+    margin: 0;
+    padding: 0;
+  }
+
+  input,
+  button
+  {
+    @apply text-black;
+  }
+
+  /* make top level containers full width by default */
+  .page-fullwidth
+  {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* reduce inner default container padding used by some components */
+  .no-page-padding *
+  {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+}
+
+/* For WebKit browsers (Chrome, Edge, Safari) */
+.myScroll::-webkit-scrollbar
+{
+  width: 8px;
+  background-color: rgb(130, 255, 130);
+  /* thin scrollbar */
+}
+
+.myScroll::-webkit-scrollbar-track
+{
+  background-color: rgb(130, 255, 130);
+  /* semitransparent track */
+}
+
+.myScroll::-webkit-scrollbar-thumb
+{
+  background-color: rgb(30, 107, 30);
+  /* dark green, semi-transparent */
+  border-radius: 4px;
+}
+
+.myScroll::-webkit-scrollbar-thumb:hover,
+.myScroll::-webkit-scrollbar-thumb:active
+{
+  background-color: rgb(35, 228, 35);
+  /* light green when active/hover */
+}
+
+/* For Firefox */
+.myScroll
+{
+  scrollbar-width: thin;
+  /* thin scrollbar */
+  scrollbar-color: rgb(130, 255, 130) transparent;
+  /* thumb + track */
+}
+
+.myScroll:active
+{
+  scrollbar-color: rgb(97, 238, 97) rgba(255, 255, 255, 0.5);
+  /* light green when active */
+}
+
+.message-content
+{
+  line-height: 1.6;
+}
+
+.message-content strong
+{
+  font-weight: 700;
+  font-size: 16px;
+  display: inline;
+}
+
+.message-content em
+{
+  font-style: italic;
+  display: inline;
+}
+
+.message-content h3
+{
+  font-size: 1.15em;
+  font-weight: bold;
+  margin-top: 1.2em;
+  margin-bottom: 0.6em;
+}
+
+.message-content p
+{
+  margin-bottom: 1em;
+}
+
+.message-content ul,
+.message-content ol
+{
+  margin-left: 1.5em;
+  padding-left: 0.5em;
+  margin-top: 0.5em;
+  margin-bottom: 1em;
+  list-style-type: disc;
+}
+
+.message-content li
+{
+  margin-bottom: 0.5em;
+  line-height: 1.5;
+}
+
+.message-content code
+{
+  /* background-color: #f4f4f4; */
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9em;
+}
+
+.message-content table
+{
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1em;
+  margin-bottom: 1em;
+  border: 1px solid #000000;
+}
+
+.message-content th
+{
+  background-color: #27272734;
+  font-weight: 700;
+  text-align: left;
+  padding: 12px;
+  border: 1px solid #000000;
+}
+
+.message-content td
+{
+  padding: 12px;
+  border: 1px solid #000000;
+}
+
+.message-content tr:nth-child(even)
+{
+  background-color: #f9f9f90c;
+}
+
+.message-content tr:hover
+{
+  background-color: #f0f0f02c;
+}
+
+@keyframes shimmer
+{
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+.progress-shimmer
+{
+  animation: shimmer 1.5s ease-in-out infinite;
+}
