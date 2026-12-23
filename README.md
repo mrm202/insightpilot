@@ -29,16 +29,19 @@ pip install -r requirements.txt
 copy .env.example .env        # Windows; on Linux/macOS: cp .env.example .env
 ```
 
-Edit `backend/.env` and set at least `SECRET_KEY` and one AI provider:
+Edit `backend/.env` and set at least `SECRET_KEY` and one AI provider. If more than one is set, the backend uses the first one in this list:
 
-- Option 1 - NVIDIA (OpenAI-compatible API): set `NVIDIA_APIKEY=nvapi-...`.
+- Option 1 - 100milionseek (OpenAI-compatible API): set `100milionseek_apikey_kgp=...`.
+  Optional: `MILIONSEEK_MODEL` (default `deepseek-v4.1-flash-free`) and `MILIONSEEK_BASE_URL`
+  (default `https://100milionseek.top/v1`).
+- Option 2 - NVIDIA (OpenAI-compatible API): set `NVIDIA_APIKEY=nvapi-...`.
   Optional: `NVIDIA_MODEL` (default `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`) and `NVIDIA_BASE_URL`
-  (default `https://integrate.api.nvidia.com/v1`). Azure settings are then not used.
-- Option 2 - Azure OpenAI: set the `AZURE_OPENAI__*` values.
+  (default `https://integrate.api.nvidia.com/v1`).
+- Option 3 - Azure OpenAI: set the `AZURE_OPENAI__*` values.
 
 ## 3. Start the backend
 
-Option A - an AI provider works (NVIDIA or Azure):
+Option A - an AI provider works (100milionseek, NVIDIA or Azure):
 
 ```bash
 cd backend

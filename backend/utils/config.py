@@ -78,8 +78,16 @@ class Settings(BaseSettings):
     session_redis_url: str = "redis://localhost:6379"
     
     # Service configurations
-    # Azure OpenAI is optional when NVIDIA_APIKEY is set.
+    # Azure OpenAI is optional when another AI provider is configured.
     azure_openai: Optional[AzureOpenAIConfig] = None
+
+    # Optional 100milionseek AI provider (OpenAI-compatible API).
+    # When 100milionseek_apikey_kgp is set, it is used instead of NVIDIA and Azure.
+    milionseek_apikey: Optional[str] = Field(
+        default=None, validation_alias="100milionseek_apikey_kgp"
+    )
+    milionseek_base_url: str = "https://100milionseek.top/v1"
+    milionseek_model: str = "deepseek-v4.1-flash-free"
 
     # Optional NVIDIA AI provider (OpenAI-compatible API).
     # When NVIDIA_APIKEY is set, it is used instead of Azure OpenAI.

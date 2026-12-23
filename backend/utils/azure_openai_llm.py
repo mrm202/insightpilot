@@ -77,6 +77,21 @@ class AzureLLMFactory:
         """
         settings = get_settings()
 
+        # Optional 100milionseek provider: when its key is set, use it instead of NVIDIA/Azure.
+        if settings.milionseek_apikey:
+            logger.info(f"Using 100milionseek AI model: {settings.milionseek_model}")
+            return ChatOpenAI(
+                base_url=settings.milionseek_base_url,
+                api_key=settings.milionseek_apikey,
+                model=settings.milionseek_model,
+                temperature=temperature,
+                streaming=streaming,
+                max_retries=max_retries,
+                timeout=request_timeout,
+                model_kwargs=dict(model_kwargs or {}),
+                verbose=verbose,
+            )
+
         # Optional NVIDIA provider: when NVIDIA_APIKEY is set, use it instead of Azure.
         if settings.nvidia_apikey:
             logger.info(f"Using NVIDIA AI model: {settings.nvidia_model}")
@@ -95,7 +110,7 @@ class AzureLLMFactory:
         az = settings.azure_openai
         if az is None:
             raise ValueError(
-                "No AI provider configured. Set NVIDIA_APIKEY or Azure OpenAI settings in backend/.env"
+                "No AI provider configured. Set 100milionseek_apikey_kgp, NVIDIA_APIKEY or Azure OpenAI settings in backend/.env"
             )
 
         resolved = cls._resolve_model(deployment_name)

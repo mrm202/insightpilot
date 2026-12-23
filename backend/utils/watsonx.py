@@ -74,11 +74,24 @@ class BaseAIService:
 
 class AzureService(BaseAIService):
     def __init__(self):
-        # Optional NVIDIA provider: when NVIDIA_APIKEY is set, use it instead of Azure.
-        self.use_nvidia = bool(settings.nvidia_apikey)
+        # Optional OpenAI-compatible providers.
+        # Priority: 100milionseek, then NVIDIA, then Azure OpenAI.
+        self.use_nvidia = False
+        self.use_openai_client = False
 
-        if self.use_nvidia:
+        if settings.milionseek_apikey:
+            self.provider_name = "100milionseek"
+            self.use_openai_client = True
+            self.api_key = settings.milionseek_apikey
+            self.base_url = settings.milionseek_base_url
+            self.endpoint = None
+            self.api_version = None
+            self.model_name = settings.milionseek_model
+            self.deployment_name = settings.milionseek_model
+        elif settings.nvidia_apikey:
             self.provider_name = "NVIDIA"
+            self.use_nvidia = True
+            self.use_openai_client = True
             self.api_key = settings.nvidia_apikey
             self.base_url = settings.nvidia_base_url
             self.endpoint = None
@@ -102,14 +115,14 @@ class AzureService(BaseAIService):
             self.client = None
             return
 
-        if self.use_nvidia:
+        if self.use_openai_client:
             try:
                 self.client = OpenAI(
                     api_key=self.api_key,
                     base_url=self.base_url
                 )
             except Exception as e:
-                logger.error(f"Failed to initialize NVIDIA client: {e}")
+                logger.error(f"Failed to initialize {self.provider_name} client: {e}")
                 self.client = None
         elif self.api_key and self.endpoint:
             try:
@@ -140,7 +153,7 @@ class AzureService(BaseAIService):
         return task_configs
     
     def _supports_temperature(self) -> bool:
-        if self.use_nvidia:
+        if self.use_openai_client:
             return True
         # Azure GPT-5.2, o1, reasoning models do NOT support temperature tuning
         return not (
@@ -151,7 +164,7 @@ class AzureService(BaseAIService):
     
     
     def _get_config(self, max_completion_tokens: int = 500, temp: float = 0.2, stop: Optional[list] = None) -> Dict[str, Any]:
-        if self.use_nvidia:
+        if self.use_openai_client:
             params = {
                 "max_tokens": max_completion_tokens,
                 "temperature": temp,
